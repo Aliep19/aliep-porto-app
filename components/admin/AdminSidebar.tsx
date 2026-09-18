@@ -3,14 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  User, 
-  FolderKanban, 
-  Briefcase, 
-  GraduationCap, 
-  Code2, 
-  Award, 
-  Mail, 
+import {
+  User,
+  FolderKanban,
+  Briefcase,
+  GraduationCap,
+  Code2,
+  Award,
+  Mail,
   LayoutDashboard,
   ShieldCheck,
   ChevronRight,
@@ -61,7 +61,7 @@ export default function AdminSidebar({ userEmail }: { userEmail?: string }) {
 
       {/* Backdrop Dimmer untuk Mobile ketika Sidebar Terbuka */}
       {isOpen && (
-        <div 
+        <div
           onClick={closeSidebar}
           className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 md:hidden transition-opacity"
         />
@@ -69,23 +69,23 @@ export default function AdminSidebar({ userEmail }: { userEmail?: string }) {
 
       {/* Sidebar Main Container */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 h-screen w-64 bg-[#171a21] border-r border-slate-800/80 flex flex-col transition-transform duration-200 ease-in-out shrink-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        }`}
+        className={`fixed md:sticky top-0 left-0 z-50 h-screen w-64 bg-[#171a21] border-r border-slate-800/80 flex flex-col transition-transform duration-200 ease-in-out shrink-0 ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+          }`}
       >
         {/* Brand Header */}
         <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded bg-gradient-to-br from-cyan-500 to-blue-600 font-mono font-black text-black shadow-[0_0_12px_rgba(6,182,212,0.35)] shrink-0">
+          <div className="flex items-center gap-3.5 px-2 py-1">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-sm font-bold text-cyan-400 ring-1 ring-white/10 shadow-inner">
               AP
             </div>
-            <div>
-              <h1 className="font-mono text-sm font-bold tracking-wider text-cyan-400 drop-shadow-[0_0_6px_rgba(34,211,238,0.25)]">
-                ALIEP PORTO
+            <div className="flex flex-col">
+              <h1 className="text-sm font-bold tracking-wide text-slate-100">
+                Aliep Porto
               </h1>
-              <p className="font-mono text-[10px] text-slate-400 flex items-center gap-1">
-                <ShieldCheck className="h-3 w-3 text-emerald-400" /> Admin Console
-              </p>
+              <span className="text-xs text-slate-400 flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Dashboard Admin
+              </span>
             </div>
           </div>
 
@@ -113,11 +113,10 @@ export default function AdminSidebar({ userEmail }: { userEmail?: string }) {
                 key={item.name}
                 href={item.href}
                 onClick={closeSidebar} // Otomatis menutup sidebar saat link diklik di HP
-                className={`group flex items-center justify-between px-3 py-2.5 rounded font-mono text-xs font-semibold transition-all duration-150 ${
-                  isActive
+                className={`group flex items-center justify-between px-3 py-2.5 rounded font-mono text-xs font-semibold transition-all duration-150 ${isActive
                     ? "bg-[#1b2838] text-cyan-400 border border-cyan-500/40 shadow-[0_0_10px_rgba(34,211,238,0.1)]"
                     : "text-slate-400 hover:text-cyan-400 hover:bg-[#1b2838] border border-transparent hover:border-cyan-900/40"
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2.5">
                   <Icon className={`h-4 w-4 ${isActive ? "text-cyan-400" : "text-slate-500 group-hover:text-cyan-400"}`} />
@@ -131,18 +130,13 @@ export default function AdminSidebar({ userEmail }: { userEmail?: string }) {
 
         {/* User Status / Sidebar Footer */}
         <div className="p-3 border-t border-slate-800/80 bg-[#0e141d]/60 font-mono text-[11px] text-slate-500 space-y-2">
-          {userEmail && (
-            <div className="truncate text-slate-400 text-[10px] bg-[#171a21] px-2 py-1 rounded border border-slate-800">
-              User: <span className="text-slate-300">{userEmail}</span>
-            </div>
-          )}
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               Online
             </span>
             <span className="text-[10px] border border-slate-800 px-1.5 py-0.5 rounded bg-[#171a21]">
-              v2.0
+              v1.0
             </span>
           </div>
         </div>

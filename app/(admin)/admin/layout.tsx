@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "@/components/admin/LogoutButton";
-import AdminSidebar from "./_components/AdminSidebar";
+import AdminSidebar from "../../../components/admin/AdminSidebar";
+import AdminClock from "../../../components/admin/AdminClock";
 
 export default async function AdminLayout({
   children,
@@ -9,6 +11,23 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }>) {
   const supabase = await createClient();
+  const requestHeaders = await headers();
+  const pathname = (
+    requestHeaders.get("x-invoke-path") ??
+    requestHeaders.get("x-nextjs-url") ??
+    requestHeaders.get("referer") ??
+    "/admin"
+  ).split("?")[0];
+  const routeLabel = pathname
+    .replace(/^\/admin\/?/, "")
+    .split("/")
+    .filter(Boolean)
+    .map((segment) =>
+      decodeURIComponent(segment)
+        .replace(/[-_]/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+    )
+    .join(" / ");
 
   const {
     data: { user },
@@ -33,26 +52,38 @@ export default async function AdminLayout({
       {/* Area Konten Utama */}
       <div className="flex-1 flex flex-col min-w-0 z-10 min-h-screen">
         {/* Top Header Navbar Desktop */}
-        <header className="hidden md:flex sticky top-0 z-30 border-b border-cyan-900/30 bg-[#171a21]/90 backdrop-blur-md px-6 py-3 items-center justify-between">
-          <div className="font-mono text-xs text-slate-400 flex items-center gap-2">
-            <span className="text-cyan-400">root</span>
-            <span>/</span>
-            <span className="text-slate-200">admin</span>
+        <header className="hidden md:flex sticky top-0 z-30 items-center justify-between gap-6 border-b border-cyan-900/30 bg-[#171a21]/90 px-6 py-3.5 backdrop-blur-md">
+          <div className="min-w-0">
+            <h1 className="font-mono text-sm sm:text-lg font-bold tracking-wider text-cyan-400 uppercase flex items-center gap-2 truncate">
+              <span className="text-[10px] sm:text-xs text-slate-400 font-mono tracking-widest">
+                Admin Panel
+              </span>
+            </h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded bg-[#1b2838] border border-slate-700/50 px-3 py-1">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              <span className="font-mono text-xs text-slate-300">
-                {user.email}
+          <div className="flex shrink-0 items-center gap-4">
+            <AdminClock />
+            <div className="flex items-center gap-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
+              <div className="leading-tight">
+                <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400/70">
+                  Authenticated
+                </p>
+                <p className="max-w-44 truncate font-mono text-xs text-slate-200">
+                  {user.email}
+                </p>
+              </div>
             </div>
             <LogoutButton />
           </div>
         </header>
 
         {/* Top Header Mini untuk Mobile (Samping Kanan Tombol Burger) */}
-        <div className="md:hidden flex justify-end p-3 bg-[#171a21]/50 border-b border-slate-800/40">
+        <div className="flex items-center justify-between border-b border-slate-800/40 bg-[#171a21]/50 px-4 py-2.5 md:hidden">
+          <AdminClock />
           <LogoutButton />
         </div>
 
