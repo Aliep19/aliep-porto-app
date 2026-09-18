@@ -25,10 +25,6 @@ export default async function AdminDashboardPage() {
         
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded bg-cyan-950/60 border border-cyan-800/40 px-2 py-0.5 font-mono text-[11px] text-cyan-300 mb-2">
-              <Sparkles className="h-3 w-3 text-amber-400" />
-              Logged as: {user?.email}
-            </div>
             <h2 className="font-mono text-xl sm:text-2xl font-black text-white tracking-wide uppercase">
               Dashboard Overview
             </h2>
@@ -48,17 +44,6 @@ export default async function AdminDashboardPage() {
 
       {/* Area Status Database & Quick Action */}
       <section className="rounded-lg border border-slate-800 bg-[#171a21] p-4 sm:p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-cyan-400" />
-            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-200">
-              Database Connection
-            </h3>
-          </div>
-          <span className="font-mono text-[11px] text-emerald-400 flex items-center gap-1">
-            ● Supabase Connected
-          </span>
-        </div>
 
         {/* Tampilan Pure UI / No Data Placeholder */}
         <div className="py-10 sm:py-12 flex flex-col items-center justify-center text-center space-y-3">
