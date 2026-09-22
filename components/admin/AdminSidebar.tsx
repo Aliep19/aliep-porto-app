@@ -22,7 +22,7 @@ const navigationMenu = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Profile", href: "/admin/profile", icon: User },
   { name: "Projects", href: "/admin/projects", icon: FolderKanban },
-  { name: "Work Experiences", href: "/admin/experiences", icon: Briefcase },
+  { name: "Work Experiences", href: "/admin/work-experiences", icon: Briefcase },
   { name: "Educations", href: "/admin/educations", icon: GraduationCap },
   { name: "Skills & Tech", href: "/admin/skills", icon: Code2 },
   { name: "Awards & Certs", href: "/admin/certifications", icon: Award },

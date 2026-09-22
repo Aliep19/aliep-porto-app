@@ -155,11 +155,11 @@ export default function ProjectsManager({
   }
 
   return (
-    <div className="w-full space-y-8 rounded-3xl border border-slate-800/60 bg-[#0d1117] p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+    <div className="space-y-6">
       {/* Header Dashboard */}
-      <div className="flex flex-col gap-4 border-b border-slate-800/60 pb-6 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-6 md:flex-row md:items-center md:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-950/40 px-3 py-1 font-mono text-xs text-cyan-400 mb-2">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-950/40 px-3 py-1 font-mono text-xs text-cyan-400">
             <FolderKanban className="h-3.5 w-3.5" />
             <span>Console / Projects</span>
           </div>
@@ -229,7 +229,7 @@ export default function ProjectsManager({
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
-                setCurrentPage(0); // Reset slide ke awal saat mengetik pencarian
+                setCurrentPage(0);
               }}
               placeholder="Search by title, tech stack, or role..."
               className="w-full rounded-xl border border-slate-800 bg-[#0d1117] py-2.5 pl-10 pr-4 font-mono text-xs text-slate-200 placeholder-slate-500 outline-none transition duration-200 focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/60"
@@ -241,7 +241,7 @@ export default function ProjectsManager({
             type="button"
             onClick={() => {
               setFeaturedOnly((value) => !value);
-              setCurrentPage(0); // Reset slide ke awal saat toggle filter
+              setCurrentPage(0);
             }}
             className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-xs font-semibold transition duration-200 ${
               featuredOnly
