@@ -176,9 +176,9 @@ export default function ProjectsManager({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-black transition-all duration-200 hover:bg-cyan-400 hover:shadow-[0_0_20px_rgba(6,182,212,0.4)] active:scale-[0.98]"
+          className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 font-mono text-xs font-bold text-black shadow-[0_0_15px_rgba(6,182,212,0.3)] transition-all hover:opacity-90 hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] active:scale-95"
         >
-          <Plus className="h-4 w-4 stroke-[2.5]" />
+          <Plus className="h-4 w-4 stroke-[3]" />
           <span>Add New Project</span>
         </button>
       </div>
