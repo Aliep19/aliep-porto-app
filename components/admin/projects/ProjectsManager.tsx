@@ -261,7 +261,10 @@ export default function ProjectsManager({
 
       {/* Project Grid / Slider Navigation */}
       {filteredProjects.length === 0 ? (
-        <EmptyState onAddProject={openCreateModal} />
+        <EmptyState
+          onAddProject={openCreateModal}
+          hasProjects={projects.length > 0}
+        />
       ) : (
         <div className="space-y-4">
           {/* Grid Konten Terbatas (Max 3 Item) */}
