@@ -2,6 +2,7 @@ import Navbar from "@/components/portfolio/Navbar";
 import Hero from "@/components/portfolio/Hero";
 import ProjectSection from "@/components/portfolio/ProjectSection";
 import AboutSection from "@/components/portfolio/AboutSection";
+import JourneySection from "@/components/portfolio/JourneySection";
 
 export default function HomePage() {
   return (
@@ -10,6 +11,7 @@ export default function HomePage() {
       <Hero />
       <ProjectSection />
       <AboutSection />
+      <JourneySection />
     </main>
   );
 }

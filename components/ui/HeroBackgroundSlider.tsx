@@ -38,8 +38,8 @@ export function HeroBackgroundSlider({
             fill
             priority={index === 0}
             sizes="100vw"
-            className={`object-cover object-center grayscale transition-opacity duration-1000 ease-in-out ${
-              isActive ? "opacity-25" : "opacity-0"
+            className={`object-cover object-center  transition-opacity duration-1000 ease-in-out ${
+              isActive ? "opacity-95" : "opacity-0"
             }`}
           />
         );

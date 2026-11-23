@@ -4,8 +4,8 @@ import { TypingText } from "@/components/ui/TypingText";
 import { HeroBackgroundSlider } from "@/components/ui/HeroBackgroundSlider";
 
 const HERO_IMAGES = [
-  "/images/hero-workspace.webp",
-  "/images/pt-kyb.webp",
+  "/images/wisuda.webp",
+  "/images/magangs.webp",
 ];
 
 export default function Hero() {

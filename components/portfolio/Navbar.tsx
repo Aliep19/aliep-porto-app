@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const navigation = [
   { label: "Home", href: "#home" },
@@ -65,6 +65,7 @@ function easeInOutCubic(t: number): number {
 
 export default function Navbar() {
   const [activeHref, setActiveHref] = useState("#home");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // State Background Audio
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -80,6 +81,17 @@ export default function Navbar() {
     syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
@@ -110,6 +122,8 @@ export default function Navbar() {
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
+    setIsMobileMenuOpen(false);
+
     if (!href.startsWith("#")) return;
 
     const targetId = href.slice(1);
@@ -147,10 +161,10 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#09090B]/80 backdrop-blur-md">
-      <nav className="mx-auto flex min-h-[72px] max-w-[1200px] items-center justify-between px-5 lg:px-0">
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#09090B]/90 backdrop-blur-md">
+      <nav className="mx-auto flex min-h-[72px] max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-0">
         {/* Left: Instagram Link + Inline Audio Wave Trigger */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           <a
             href={INSTAGRAM_URL}
             target="_blank"
@@ -179,7 +193,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Navigation */}
+        {/* Desktop Navigation */}
         <div className="hidden items-center gap-8 md:flex">
           {navigation.map((item) => {
             const isActive = activeHref === item.href;
@@ -210,19 +224,73 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Contact CTA */}
-        <Link
-          href="#contact"
-          onClick={(e) => handleSmoothScroll(e, "#contact")}
-          className="group flex items-center gap-2 rounded-md border border-white/30 px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-black active:scale-[0.98]"
-        >
-          Let&apos;s Talk
-          <ArrowUpRight
-            size={15}
-            className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          />
-        </Link>
+        {/* Right Actions: Desktop CTA + Mobile Hamburger Button */}
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="#contact"
+            onClick={(e) => handleSmoothScroll(e, "#contact")}
+            className="group hidden items-center gap-2 rounded-md border border-white/30 px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-black active:scale-[0.98] md:inline-flex"
+          >
+            Let&apos;s Talk
+            <ArrowUpRight
+              size={15}
+              className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-expanded={isMobileMenuOpen}
+            aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/15 bg-white/[0.03] text-zinc-200 transition-colors duration-200 hover:border-white/30 hover:bg-white/[0.07] hover:text-white active:scale-95 md:hidden"
+          >
+            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
       </nav>
+
+      {/* Mobile Dropdown Navigation */}
+      {isMobileMenuOpen && (
+        <div className="border-t border-white/10 bg-[#09090B]/98 px-4 py-4 backdrop-blur-md md:hidden">
+          <div className="mx-auto flex max-w-[1200px] flex-col space-y-1">
+            {navigation.map((item) => {
+              const isActive = activeHref === item.href;
+
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => handleSmoothScroll(e, item.href)}
+                  className={`flex items-center justify-between rounded-md px-3 py-2.5 text-sm transition-colors duration-200 ${
+                    isActive
+                      ? "bg-white/[0.06] font-medium text-white"
+                      : "text-zinc-400 hover:bg-white/[0.03] hover:text-white"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full bg-white transition-opacity ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                </Link>
+              );
+            })}
+
+            <div className="pt-3">
+              <Link
+                href="#contact"
+                onClick={(e) => handleSmoothScroll(e, "#contact")}
+                className="flex w-full items-center justify-center gap-2 rounded-md border border-white/30 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:border-white hover:bg-white hover:text-black"
+              >
+                <span>Let&apos;s Talk</span>
+                <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

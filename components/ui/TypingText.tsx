@@ -13,8 +13,8 @@ interface TypingTextProps {
 export function TypingText({
     text,
     typingSpeed = 50,
-    deletingSpeed = 30,
-    pauseDuration = 1800,
+    deletingSpeed = 50,
+    pauseDuration = 2000,
     className = "",
 }: TypingTextProps) {
     const [displayedText, setDisplayedText] = useState("");
