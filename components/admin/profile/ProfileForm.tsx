@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useState } from "react";
+import { FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 import ProfileOverview from "./ProfileOverview";
@@ -28,8 +28,31 @@ type ProfileFormProps = {
   profile: Profile | null;
 };
 
+const BUCKET_NAME = "portfolio";
 const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2 MB
 const MAX_RESUME_SIZE = 5 * 1024 * 1024; // 5 MB
+
+function extractStoragePath(
+  value: string | null | undefined,
+  bucketName = BUCKET_NAME,
+): string | null {
+  if (!value) return null;
+
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const marker = `/storage/v1/object/public/${bucketName}/`;
+  const markerIndex = trimmed.indexOf(marker);
+
+  if (markerIndex !== -1) {
+    return trimmed
+      .slice(markerIndex + marker.length)
+      .split("?")[0]
+      .replace(/^\/+/, "");
+  }
+
+  return trimmed.split("?")[0].replace(/^\/+/, "");
+}
 
 export default function ProfileForm({ profile }: ProfileFormProps) {
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
@@ -112,13 +135,10 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
               return;
             }
 
-            const optimizedFile = new File(
-              [blob],
-              "profile.webp",
-              {
-                type: "image/webp",
-              },
-            );
+            const fileId = crypto.randomUUID();
+            const optimizedFile = new File([blob], `${fileId}.webp`, {
+              type: "image/webp",
+            });
 
             resolve(optimizedFile);
           },
@@ -139,15 +159,16 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
   async function uploadAvatar(
     supabase: ReturnType<typeof createClient>,
     file: File,
-  ) {
+  ): Promise<{ publicUrl: string; storagePath: string }> {
     const optimizedFile = await optimizeAvatar(file);
+    const storagePath = `avatar/${optimizedFile.name}`;
 
     const { error: uploadError } = await supabase.storage
-      .from("portfolio")
-      .upload("avatar/profile.webp", optimizedFile, {
+      .from(BUCKET_NAME)
+      .upload(storagePath, optimizedFile, {
         cacheControl: "3600",
         contentType: "image/webp",
-        upsert: true,
+        upsert: false,
       });
 
     if (uploadError) {
@@ -155,22 +176,27 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
     }
 
     const { data } = supabase.storage
-      .from("portfolio")
-      .getPublicUrl("avatar/profile.webp");
+      .from(BUCKET_NAME)
+      .getPublicUrl(storagePath);
 
-    return data.publicUrl;
+    return {
+      publicUrl: data.publicUrl,
+      storagePath,
+    };
   }
 
   async function uploadResume(
     supabase: ReturnType<typeof createClient>,
     file: File,
-  ) {
+  ): Promise<{ publicUrl: string; storagePath: string }> {
+    const storagePath = `resume/${crypto.randomUUID()}.pdf`;
+
     const { error: uploadError } = await supabase.storage
-      .from("portfolio")
-      .upload("resume/resume.pdf", file, {
+      .from(BUCKET_NAME)
+      .upload(storagePath, file, {
         cacheControl: "3600",
         contentType: "application/pdf",
-        upsert: true,
+        upsert: false,
       });
 
     if (uploadError) {
@@ -178,10 +204,13 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
     }
 
     const { data } = supabase.storage
-      .from("portfolio")
-      .getPublicUrl("resume/resume.pdf");
+      .from(BUCKET_NAME)
+      .getPublicUrl(storagePath);
 
-    return data.publicUrl;
+    return {
+      publicUrl: data.publicUrl,
+      storagePath,
+    };
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -197,15 +226,17 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
 
     setLoading(true);
 
-    try {
-      const supabase = createClient();
+    const supabase = createClient();
+    const oldAvatarPath = extractStoragePath(avatarUrl);
+    const oldResumePath = extractStoragePath(resumeUrl);
 
+    let uploadedAvatarPath: string | null = null;
+    let uploadedResumePath: string | null = null;
+
+    try {
       let newAvatarUrl = avatarUrl;
       let newResumeUrl = resumeUrl;
 
-      /*
-       * Upload avatar jika user memilih file baru.
-       */
       if (avatarFile) {
         if (!["image/png", "image/webp"].includes(avatarFile.type)) {
           throw new Error("Avatar harus berupa PNG atau WEBP.");
@@ -215,12 +246,11 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           throw new Error("Ukuran avatar maksimal 2 MB.");
         }
 
-        newAvatarUrl = await uploadAvatar(supabase, avatarFile);
+        const uploadedAvatar = await uploadAvatar(supabase, avatarFile);
+        newAvatarUrl = uploadedAvatar.publicUrl;
+        uploadedAvatarPath = uploadedAvatar.storagePath;
       }
 
-      /*
-       * Upload resume jika user memilih file baru.
-       */
       if (resumeFile) {
         if (resumeFile.type !== "application/pdf") {
           throw new Error("Resume harus berupa file PDF.");
@@ -230,7 +260,9 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           throw new Error("Ukuran resume maksimal 5 MB.");
         }
 
-        newResumeUrl = await uploadResume(supabase, resumeFile);
+        const uploadedResume = await uploadResume(supabase, resumeFile);
+        newResumeUrl = uploadedResume.publicUrl;
+        uploadedResumePath = uploadedResume.storagePath;
       }
 
       const profileData = {
@@ -255,9 +287,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           .eq("id", profile.id);
 
         if (updateError) {
-          throw new Error(
-            `Gagal menyimpan profile: ${updateError.message}`,
-          );
+          throw new Error(`Gagal menyimpan profile: ${updateError.message}`);
         }
       } else {
         const { error: insertError } = await supabase
@@ -265,8 +295,41 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
           .insert(profileData);
 
         if (insertError) {
-          throw new Error(
-            `Gagal membuat profile: ${insertError.message}`,
+          throw new Error(`Gagal membuat profile: ${insertError.message}`);
+        }
+      }
+
+      // Hapus file lama setelah data profile berhasil tersimpan
+      if (
+        uploadedAvatarPath &&
+        oldAvatarPath &&
+        oldAvatarPath !== uploadedAvatarPath
+      ) {
+        const { error: removeAvatarError } = await supabase.storage
+          .from(BUCKET_NAME)
+          .remove([oldAvatarPath]);
+
+        if (removeAvatarError) {
+          console.warn(
+            "Gagal menghapus avatar lama:",
+            removeAvatarError.message,
+          );
+        }
+      }
+
+      if (
+        uploadedResumePath &&
+        oldResumePath &&
+        oldResumePath !== uploadedResumePath
+      ) {
+        const { error: removeResumeError } = await supabase.storage
+          .from(BUCKET_NAME)
+          .remove([oldResumePath]);
+
+        if (removeResumeError) {
+          console.warn(
+            "Gagal menghapus resume lama:",
+            removeResumeError.message,
           );
         }
       }
@@ -279,6 +342,15 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
 
       setSuccess("Profile berhasil disimpan.");
     } catch (err) {
+      // Bersihkan file baru jika penyimpanan ke database gagal
+      const orphanPaths = [uploadedAvatarPath, uploadedResumePath].filter(
+        (path): path is string => Boolean(path),
+      );
+
+      if (orphanPaths.length > 0) {
+        await supabase.storage.from(BUCKET_NAME).remove(orphanPaths);
+      }
+
       const message =
         err instanceof Error
           ? err.message
@@ -336,9 +408,7 @@ export default function ProfileForm({ profile }: ProfileFormProps) {
       {(error || success) && (
         <div
           className={`rounded-lg p-4 text-sm ${
-            error
-              ? "bg-red-50 text-red-600"
-              : "bg-green-50 text-green-600"
+            error ? "bg-red-50 text-red-600" : "bg-green-50 text-green-600"
           }`}
         >
           {error || success}

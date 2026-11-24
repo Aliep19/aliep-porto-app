@@ -248,7 +248,7 @@ function SkillItem({ skill }: { skill: Skill }) {
       }}
       className="group flex min-w-[145px] items-center gap-3 rounded-xl border border-zinc-800/80 bg-[#171719] px-4 py-3.5 sm:min-w-[160px] sm:px-5 md:py-4"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-[#202023] transition-colors duration-300 group-hover:border-zinc-700">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-white transition-colors duration-300 group-hover:border-zinc-700">
         {skill.icon_url && !imageError ? (
           <img
             src={skill.icon_url}
