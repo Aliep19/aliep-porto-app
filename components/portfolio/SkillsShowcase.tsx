@@ -57,7 +57,7 @@ export default function SkillsShowcase({
   return (
     <section
       id="skills"
-      className="relative overflow-hidden bg-[#09090B] py-12 md:py-2"
+      className="relative overflow-hidden bg-[#09090B] py-12 md:py-10"
     >
       <div className="mx-auto w-full max-w-7xl px-5 md:px-10">
         {/* Section Heading */}
