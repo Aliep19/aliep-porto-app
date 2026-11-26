@@ -24,7 +24,7 @@ export default function Hero() {
             <span className="h-px w-8 bg-white" />
 
             <TypingText
-              text="Hello, I'm Aliep Putro Octavian — Information Systems"
+              text="Hello, I'm Aliep Putro Octavian — Full Stack Developer"
               className="font-mono text-xs uppercase tracking-[0.15em] text-zinc-400"
             />
           </div>
