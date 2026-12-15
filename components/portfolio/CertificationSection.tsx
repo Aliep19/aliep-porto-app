@@ -111,7 +111,7 @@ export default function CertificationSection() {
     return (
         <section
             id="certifications"
-            className="overflow-x-clip border-t border-white/10 bg-[#09090B] px-5 py-5 sm:px-5 lg:px-5 lg:py-5"
+            className="overflow-x-clip border-t border-white/10 px-5 py-5 sm:px-5 lg:px-5 lg:py-5"
         >
             <div className="mx-auto max-w-7xl">
                 <Swiper

@@ -1,20 +1,14 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { TypingText } from "@/components/ui/TypingText";
-import { HeroBackgroundSlider } from "@/components/ui/HeroBackgroundSlider";
 
-const HERO_IMAGES = [
-  "/images/wisuda.webp",
-  "/images/magangs.webp",
-];
 
 export default function Hero() {
   return (
     <section
       id="home"
-      className="relative isolate flex min-h-[650px] items-center overflow-hidden bg-[#09090B]"
+      className="relative isolate flex min-h-[650px] items-center overflow-hidden"
     >
-      <HeroBackgroundSlider images={HERO_IMAGES} intervalMs={5000} />
 
       {/* Hero Content Container */}
       <div className="mx-auto w-full max-w-[1200px] px-5 py-24 lg:px-0 lg:py-32">

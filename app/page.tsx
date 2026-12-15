@@ -8,7 +8,7 @@ import JourneySection from "@/components/portfolio/JourneySection";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#09090B] text-white">
+    <main className="min-h-screen bg-transparent text-white">
       <Navbar />
       <Hero />
       <ProjectSection />

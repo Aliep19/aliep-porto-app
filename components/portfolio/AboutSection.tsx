@@ -90,7 +90,7 @@ export default async function AboutSection() {
     return (
         <section
             id="about"
-            className="border-t border-white/10 bg-[#09090B] px-6 pt-24 pb-12 sm:px-10 lg:px-16 lg:pt-32 lg:pb-16"
+            className="border-t border-white/10 px-6 pt-24 pb-12 sm:px-10 lg:px-16 lg:pt-32 lg:pb-16"
         >
             <div className="mx-auto max-w-7xl">
                 {/* Section Heading */}

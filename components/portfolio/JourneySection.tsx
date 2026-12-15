@@ -11,7 +11,7 @@ export default async function JourneySection() {
   return (
     <section
       id="experience"
-      className="border-t border-white/10 bg-[#09090B] px-6 py-24 sm:px-10 lg:px-16 lg:py-32"
+      className="border-t border-white/10 px-6 py-24 sm:px-10 lg:px-16 lg:py-32"
     >
       <div className="mx-auto max-w-7xl">
         <div className="mb-14 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
