@@ -49,10 +49,9 @@ export default function Hero() {
             </Link>
 
             <a
-              href="https://rwehdcjokhgomtcjmppr.supabase.co/storage/v1/object/public/portfolio/resume/resume.pdf"
+              href="/resume/resume.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              download="CV-Aliep.pdf"
               className="inline-flex h-12 items-center gap-3 rounded-md border border-white/20 bg-[#09090B]/60 px-5 text-sm font-medium text-white backdrop-blur-xs transition-colors hover:border-white hover:bg-white/10"
             >
               Download CV

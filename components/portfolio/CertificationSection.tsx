@@ -27,25 +27,28 @@ function formatDate(date: string) {
 }
 
 function getCredentialUrl(
-    supabase: ReturnType<typeof createClient>,
+    id: string,
     path: string | null
 ) {
     if (!path) return null;
 
+    // URL eksternal tetap menggunakan URL aslinya
     if (/^https?:\/\//i.test(path)) {
-        return path;
+        const url = new URL(path);
+        const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+        if (
+            url.origin !== supabaseOrigin ||
+            !url.pathname.startsWith(
+                "/storage/v1/object/public/portfolio/"
+            )
+        ) {
+            return path;
+        }
     }
 
-    const filePath = path
-        .replace(/^\/+/, "")
-        .replace(/^portfolio\//, "")
-        .replace(/^storage\/v1\/object\/public\/portfolio\//, "");
-
-    const { data } = supabase.storage
-        .from("portfolio")
-        .getPublicUrl(filePath);
-
-    return data.publicUrl;
+    // File Supabase menggunakan proxy Next.js
+    return `/credentials/${id}`;
 }
 
 function useIsDesktop() {
@@ -124,10 +127,10 @@ export default function CertificationSection() {
                     autoplay={
                         shouldSlide
                             ? {
-                                  delay: 3500,
-                                  disableOnInteraction: false,
-                                  pauseOnMouseEnter: true,
-                              }
+                                delay: 3500,
+                                disableOnInteraction: false,
+                                pauseOnMouseEnter: true,
+                            }
                             : false
                     }
                     breakpoints={{
@@ -144,7 +147,7 @@ export default function CertificationSection() {
                 >
                     {certifications.map((item, index) => {
                         const credentialUrl = getCredentialUrl(
-                            supabase,
+                            item.id,
                             item.credential_url
                         );
 
