@@ -1,9 +1,9 @@
-
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 
+import { TranslateSafetyPatch } from "@/components/TranslateSafetyPatch";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import GlobalParticlesProvider from "@/components/background/ParticlesProvider";
 import GlobalParticles from "@/components/background/GlobalParticles";
@@ -33,6 +33,8 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable}`}
       >
+        <TranslateSafetyPatch />
+
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
