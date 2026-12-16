@@ -27,10 +27,6 @@ export default async function ProjectSection() {
             technical skills, and passion for building digital solutions.
           </p>
         </div>
-
-        <span className="font-mono text-xs text-zinc-500">
-          {String(projects.length).padStart(2, "0")} PROJECTS
-        </span>
       </div>
 
       {/* Project Cards & Detail Modal */}
