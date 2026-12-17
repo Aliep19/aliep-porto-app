@@ -35,7 +35,7 @@ const slideVariants = {
   enter: (direction: number) => ({
     opacity: 0,
     x: direction > 0 ? 48 : -48,
-    scale: 0.97,
+    scale: 0.98,
   }),
   center: {
     opacity: 1,
@@ -45,7 +45,7 @@ const slideVariants = {
   exit: (direction: number) => ({
     opacity: 0,
     x: direction > 0 ? -48 : 48,
-    scale: 0.96,
+    scale: 0.97,
   }),
 };
 
@@ -59,21 +59,6 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const prefersReducedMotion = useReducedMotion();
-
-  const quickTechTags = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const project of projects) {
-      for (const tech of project.tech_stack ?? []) {
-        const clean = tech.trim();
-        if (!clean) continue;
-        counts.set(clean, (counts.get(clean) ?? 0) + 1);
-      }
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-      .slice(0, 8)
-      .map(([name]) => name);
-  }, [projects]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -131,21 +116,10 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
     setActiveSlideIndex(clamped);
   };
 
-  const goToPage = (pageIndex: number) => {
-    const clampedPage = Math.max(0, Math.min(pageIndex, totalPages - 1));
-    const targetSlide = clampedPage * SLIDES_PER_PAGE;
-    goToSlide(targetSlide);
-  };
-
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
     setSlideDirection(-1);
     setActiveSlideIndex(0);
-  };
-
-  const handleQuickTagClick = (tag: string) => {
-    const isSame = searchQuery.trim().toLowerCase() === tag.toLowerCase();
-    handleSearchChange(isSame ? "" : tag);
   };
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
@@ -190,45 +164,43 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
 
   return (
     <>
-      {/* Tech Stack Search & Quick Filter Bar */}
+      {/* Tech Stack Search Bar */}
       {projects.length > 0 && (
-        <div className="mb-8 space-y-3.5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-md">
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
-              />
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-md">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
+            />
 
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(event) => handleSearchChange(event.target.value)}
-                placeholder="Search by tech stack (e.g. Next.js, Laravel, TypeScript)..."
-                aria-label="Search projects by tech stack"
-                className="h-11 w-full rounded-xl border border-white/12 bg-[#101014]/90 pl-10 pr-10 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-md transition-all duration-200 focus:border-[#2B6CB0] focus:bg-[#121218] focus:ring-2 focus:ring-[#2B6CB0]/25"
-              />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(event) => handleSearchChange(event.target.value)}
+              placeholder="Search by tech stack (e.g. Next.js, Laravel, TypeScript)..."
+              aria-label="Search projects by tech stack"
+              className="h-11 w-full rounded-xl border border-white/12 bg-[#101014]/90 pl-10 pr-10 text-sm text-white placeholder-zinc-500 outline-none backdrop-blur-md transition-all duration-200 focus:border-[#2B6CB0] focus:bg-[#121218] focus:ring-2 focus:ring-[#2B6CB0]/25"
+            />
 
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => handleSearchChange("")}
-                  aria-label="Clear tech stack search"
-                  className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </div>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange("")}
+                aria-label="Clear tech stack search"
+                className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
 
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-              <Layers size={14} className="text-sky-400" />
-              <span>
-                {filteredProjects.length}{" "}
-                {filteredProjects.length === 1 ? "Project" : "Projects"}
-                {normalizedQuery ? ` matching "${searchQuery.trim()}"` : ""}
-              </span>
-            </div>
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+            <Layers size={14} className="text-sky-400" />
+            <span>
+              {filteredProjects.length}{" "}
+              {filteredProjects.length === 1 ? "Project" : "Projects"}
+              {normalizedQuery ? ` matching "${searchQuery.trim()}"` : ""}
+            </span>
           </div>
         </div>
       )}
@@ -267,12 +239,13 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className={`relative ${stackedLayerCount === 2
+            className={`relative ${
+              stackedLayerCount === 2
                 ? "pb-7 sm:pb-9"
                 : stackedLayerCount === 1
                   ? "pb-4 sm:pb-5"
                   : ""
-              }`}
+            }`}
           >
             {/* Background Stacked Deck Layers */}
             {stackedLayerCount >= 2 && (
@@ -293,9 +266,9 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
             )}
 
             {/* Active Front Slide Deck */}
-            <div className="relative z-30 overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B0E]/95 p-3.5 shadow-[0_24px_70px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:p-5">
+            <div className="relative z-30 overflow-hidden rounded-2xl border border-white/12 bg-[#0B0B0E]/95 p-4 shadow-[0_24px_70px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:p-6">
               {/* Top Deck Strip */}
-              <div className="mb-4 flex items-center justify-between border-b border-white/8 pb-3">
+              <div className="mb-5 flex items-center justify-between border-b border-white/8 pb-3.5">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-2 w-2 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.8)]" />
                   <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
@@ -324,17 +297,11 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                   key={`${normalizedQuery}-${safeSlideIndex}`}
                   custom={slideDirection}
                   variants={prefersReducedMotion ? undefined : slideVariants}
-                  initial={
-                    prefersReducedMotion ? { opacity: 0 } : "enter"
-                  }
-                  animate={
-                    prefersReducedMotion ? { opacity: 1 } : "center"
-                  }
-                  exit={
-                    prefersReducedMotion ? { opacity: 0 } : "exit"
-                  }
+                  initial={prefersReducedMotion ? { opacity: 0 } : "enter"}
+                  animate={prefersReducedMotion ? { opacity: 1 } : "center"}
+                  exit={prefersReducedMotion ? { opacity: 0 } : "exit"}
                   transition={{
-                    duration: prefersReducedMotion ? 0.12 : 0.32,
+                    duration: prefersReducedMotion ? 0.12 : 0.3,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className="grid grid-cols-1 gap-5 md:grid-cols-3"
@@ -343,13 +310,13 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                     const stackList = project.tech_stack ?? [];
                     const orderedStack = normalizedQuery
                       ? [
-                        ...stackList.filter((t) =>
-                          t.toLowerCase().includes(normalizedQuery)
-                        ),
-                        ...stackList.filter(
-                          (t) => !t.toLowerCase().includes(normalizedQuery)
-                        ),
-                      ]
+                          ...stackList.filter((t) =>
+                            t.toLowerCase().includes(normalizedQuery)
+                          ),
+                          ...stackList.filter(
+                            (t) => !t.toLowerCase().includes(normalizedQuery)
+                          ),
+                        ]
                       : stackList;
                     const visibleStack = orderedStack.slice(0, 3);
                     const extraStackCount = Math.max(
@@ -362,17 +329,17 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                         key={project.id}
                         type="button"
                         onClick={() => openProject(project)}
-                        className="group relative flex min-w-0 flex-col rounded-xl border border-white/10 bg-[#121216] p-2 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-400/40 hover:bg-[#15151b] hover:shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+                        className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-[#121216] text-left transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/40 hover:bg-[#15151b] hover:shadow-[0_18px_40px_rgba(0,0,0,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
                       >
-                        {/* Thumbnail Layer */}
-                        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border border-white/10 bg-[#09090B]">
+                        {/* Clean Full-Bleed Thumbnail (Zero Overlap) */}
+                        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/8 bg-[#09090B]">
                           {project.screenshots?.[0] ? (
                             <Image
                               src={project.screenshots[0]}
                               alt={`${project.title} preview`}
                               fill
                               sizes="(max-width: 768px) 100vw, 33vw"
-                              className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                              className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
                             />
                           ) : (
                             <div className="flex h-full items-center justify-center">
@@ -383,39 +350,35 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                           )}
 
                           {project.is_featured && (
-                            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-md border border-white/20 bg-[#09090B]/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-xs">
+                            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#09090B]/85 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-sm">
                               <Sparkles size={10} className="text-sky-400" />
                               Featured
                             </span>
                           )}
-
-                          <div className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-md border border-white/20 bg-[#09090B]/90 text-white opacity-0 transition-all duration-200 group-hover:opacity-100">
-                            <ArrowUpRight size={14} />
-                          </div>
                         </div>
 
-                        {/* Overlapping Card Body ("Card Nimpa" look) */}
-                        <div className="relative z-10 mx-1.5 -mt-5 flex flex-1 flex-col justify-between rounded-xl border border-white/12 bg-[#0B0B0E]/95 p-4 shadow-[0_-10px_28px_rgba(0,0,0,0.5)] backdrop-blur-md transition-colors duration-300 group-hover:border-white/25">
-                          <div>
+                        {/* Clean Flat Card Body */}
+                        <div className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
+                          <div className="space-y-2">
                             <div className="flex items-start justify-between gap-2">
                               <h3 className="line-clamp-1 text-base font-semibold tracking-tight text-white">
                                 {project.title}
                               </h3>
 
                               <ArrowUpRight
-                                size={15}
+                                size={16}
                                 className="mt-0.5 shrink-0 text-zinc-500 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-300"
                               />
                             </div>
 
-                            <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-zinc-400">
+                            <p className="line-clamp-2 text-[13px] leading-relaxed text-zinc-400">
                               {project.description ||
                                 "Project details available."}
                             </p>
                           </div>
 
                           {/* Tech Stack Badges */}
-                          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3.5">
                             {visibleStack.map((tech) => {
                               const isMatch =
                                 normalizedQuery.length > 0 &&
@@ -423,10 +386,11 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                               return (
                                 <span
                                   key={tech}
-                                  className={`rounded-md border px-2 py-0.5 font-mono text-[10px] transition-colors ${isMatch
+                                  className={`rounded-md border px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                                    isMatch
                                       ? "border-sky-400/50 bg-sky-500/15 text-sky-300"
                                       : "border-white/10 bg-white/[0.03] text-zinc-400"
-                                    }`}
+                                  }`}
                                 >
                                   {tech}
                                 </span>
@@ -447,19 +411,16 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
             </div>
           </div>
 
-          {/* Bottom Slider & Pagination UI (shown when > 3 projects) */}
+          {/* Bottom Slider & Pagination UI */}
           {showSliderAndPagination && (
             <div className="mt-8 rounded-2xl border border-white/10 bg-[#0B0B0E]/90 p-3.5 shadow-[0_16px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:px-5 sm:py-4">
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 {/* Left: Progress Info */}
                 <div className="flex items-center justify-between gap-4 md:justify-start">
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                      Page {currentPage + 1} of {totalPages}
-                    </span>
-                  </div>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                    Page {currentPage + 1} of {totalPages}
+                  </span>
 
-                  {/* Thin Progress Track */}
                   <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/10 sm:w-28">
                     <motion.div
                       className="h-full rounded-full bg-gradient-to-r from-[#2B6CB0] to-sky-400"
@@ -476,7 +437,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                   </div>
                 </div>
 
-                {/* Center: Smooth Slide Controls (3 slides per page) */}
+                {/* Center: Slide Controls */}
                 <div className="flex items-center justify-center gap-2">
                   <button
                     type="button"
@@ -500,10 +461,11 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                           onClick={() => goToSlide(globalSlideIndex)}
                           aria-label={`Go to slide ${globalSlideIndex + 1}`}
                           aria-current={isActive ? "true" : undefined}
-                          className={`relative flex h-7 items-center justify-center rounded-full px-3 font-mono text-[11px] transition-colors duration-200 ${isActive
+                          className={`relative flex h-7 items-center justify-center rounded-full px-3 font-mono text-[11px] transition-colors duration-200 ${
+                            isActive
                               ? "font-semibold text-white"
                               : "text-zinc-400 hover:text-white"
-                            }`}
+                          }`}
                         >
                           {isActive && (
                             <motion.span
@@ -553,35 +515,26 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
         {selectedProject && (
           <DialogContent
             className="
-      w-[calc(100vw-1.5rem)]!
-      sm:w-[calc(100vw-3rem)]!
-      max-w-[850px]!
-      max-h-[85dvh]
-      sm:max-h-[88dvh]
-      overflow-y-auto
-      overflow-x-hidden
-      border-white/10
-      bg-[#09090B]
-      p-0
-      text-white
-      gap-0
-      rounded-lg
-    "
+              w-[calc(100vw-1.5rem)]!
+              sm:w-[calc(100vw-3rem)]!
+              max-w-[850px]!
+              max-h-[85dvh]
+              sm:max-h-[88dvh]
+              overflow-y-auto
+              overflow-x-hidden
+              border-white/10
+              bg-[#09090B]
+              p-0
+              text-white
+              gap-0
+              rounded-lg
+            "
           >
             {/* Image Slider */}
             <div className="relative min-w-0 border-b border-white/10 bg-[#111113]">
               {screenshots.length > 0 ? (
                 <>
-                  {/* Main Image */}
-                  <div className="
-            relative
-            h-[190px]
-            xs:h-[220px]
-            sm:h-[300px]
-            md:h-[360px]
-            w-full
-            overflow-hidden
-          ">
+                  <div className="relative h-[190px] w-full overflow-hidden xs:h-[220px] sm:h-[300px] md:h-[360px]">
                     <Image
                       key={screenshots[activeImageIndex]}
                       src={screenshots[activeImageIndex]}
@@ -592,34 +545,19 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                       className="object-contain"
                     />
 
-                    {/* Image Counter */}
-                    <div className="
-              absolute bottom-3 left-3 z-10
-              border border-white/15
-              bg-[#09090B]/90
-              px-2.5 py-1
-              font-mono text-[10px] text-white
-            ">
+                    <div className="absolute bottom-3 left-3 z-10 border border-white/15 bg-[#09090B]/90 px-2.5 py-1 font-mono text-[10px] text-white">
                       {String(activeImageIndex + 1).padStart(2, "0")}
                       {" / "}
                       {String(screenshots.length).padStart(2, "0")}
                     </div>
 
-                    {/* Slider Controls */}
                     {screenshots.length > 1 && (
                       <div className="absolute bottom-3 right-3 z-10 flex gap-1.5">
                         <button
                           type="button"
                           onClick={previousImage}
                           aria-label="Previous screenshot"
-                          className="
-                    flex h-8 w-8 sm:h-9 sm:w-9
-                    items-center justify-center
-                    border border-white/20
-                    bg-[#09090B]/90 text-white
-                    transition-colors
-                    hover:bg-white hover:text-black
-                  "
+                          className="flex h-8 w-8 items-center justify-center border border-white/20 bg-[#09090B]/90 text-white transition-colors hover:bg-white hover:text-black sm:h-9 sm:w-9"
                         >
                           <ChevronLeft size={17} />
                         </button>
@@ -628,14 +566,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                           type="button"
                           onClick={nextImage}
                           aria-label="Next screenshot"
-                          className="
-                    flex h-8 w-8 sm:h-9 sm:w-9
-                    items-center justify-center
-                    border border-white/20
-                    bg-[#09090B]/90 text-white
-                    transition-colors
-                    hover:bg-white hover:text-black
-                  "
+                          className="flex h-8 w-8 items-center justify-center border border-white/20 bg-[#09090B]/90 text-white transition-colors hover:bg-white hover:text-black sm:h-9 sm:w-9"
                         >
                           <ChevronRight size={17} />
                         </button>
@@ -643,14 +574,8 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                     )}
                   </div>
 
-                  {/* Thumbnail Navigation */}
                   {screenshots.length > 1 && (
-                    <div className="
-              flex gap-2
-              overflow-x-auto
-              border-t border-white/10
-              p-3 sm:p-4
-            ">
+                    <div className="flex gap-2 overflow-x-auto border-t border-white/10 p-3 sm:p-4">
                       {screenshots.map((image, index) => (
                         <button
                           key={`${image}-${index}`}
@@ -658,15 +583,11 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                           onClick={() => setActiveImageIndex(index)}
                           aria-label={`Show screenshot ${index + 1}`}
                           aria-pressed={activeImageIndex === index}
-                          className={`
-                    relative h-12 w-20 sm:h-16 sm:w-28
-                    shrink-0 overflow-hidden
-                    border transition-colors
-                    ${activeImageIndex === index
+                          className={`relative h-12 w-20 shrink-0 overflow-hidden border transition-colors sm:h-16 sm:w-28 ${
+                            activeImageIndex === index
                               ? "border-white"
                               : "border-white/10 opacity-50 hover:opacity-100"
-                            }
-                  `}
+                          }`}
                         >
                           <Image
                             src={image}
@@ -681,10 +602,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                   )}
                 </>
               ) : (
-                <div className="
-          flex h-[190px] sm:h-[280px]
-          items-center justify-center
-        ">
+                <div className="flex h-[190px] items-center justify-center sm:h-[280px]">
                   <span className="font-mono text-xs text-zinc-600">
                     NO PROJECT SCREENSHOTS
                   </span>
@@ -694,15 +612,8 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
 
             {/* Project Information */}
             <div className="min-w-0 p-4 sm:p-7 md:p-8">
-
-              {/* Header */}
               <DialogHeader className="space-y-3 text-left">
-                <div className="
-          flex items-center gap-2
-          font-mono text-[9px] sm:text-[10px]
-          uppercase tracking-[0.15em]
-          text-zinc-500
-        ">
+                <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.15em] text-zinc-500 sm:text-[10px]">
                   <span>Project Details</span>
                   <span>/</span>
                   <span>
@@ -710,55 +621,29 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                   </span>
                 </div>
 
-                <DialogTitle className="
-          font-sans text-xl sm:text-2xl md:text-3xl
-          font-semibold leading-tight tracking-tight
-          text-white
-        ">
+                <DialogTitle className="font-sans text-xl font-semibold leading-tight tracking-tight text-white sm:text-2xl md:text-3xl">
                   {selectedProject.title}
                 </DialogTitle>
 
-                <DialogDescription className="
-          max-w-3xl font-sans
-          text-xs sm:text-sm
-          leading-6 sm:leading-7
-          text-zinc-400
-        ">
-                  {selectedProject.description ||
-                    "No description available."}
+                <DialogDescription className="max-w-3xl font-sans text-xs leading-6 text-zinc-400 sm:text-sm sm:leading-7">
+                  {selectedProject.description || "No description available."}
                 </DialogDescription>
               </DialogHeader>
 
-              {/* Role and Technologies */}
-              <div className="
-        mt-6 sm:mt-7
-        grid gap-5 sm:gap-6
-        border-y border-white/10
-        py-5 sm:py-6
-        sm:grid-cols-2
-      ">
+              <div className="mt-6 grid gap-5 border-y border-white/10 py-5 sm:mt-7 sm:grid-cols-2 sm:gap-6 sm:py-6">
                 {selectedProject.role && (
                   <div className="min-w-0">
-                    <p className="
-              mb-2 font-mono text-[10px]
-              uppercase tracking-[0.15em]
-              text-zinc-500
-            ">
+                    <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.15em] text-zinc-500">
                       My Role
                     </p>
-
-                    <p className="text-xs sm:text-sm text-white">
+                    <p className="text-xs text-white sm:text-sm">
                       {selectedProject.role}
                     </p>
                   </div>
                 )}
 
                 <div className="min-w-0">
-                  <p className="
-            mb-2 font-mono text-[10px]
-            uppercase tracking-[0.15em]
-            text-zinc-500
-          ">
+                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.15em] text-zinc-500">
                     Technologies
                   </p>
 
@@ -766,12 +651,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                     {selectedProject.tech_stack?.map((tech) => (
                       <span
                         key={tech}
-                        className="
-                  border border-white/15
-                  px-2.5 py-1.5
-                  text-[10px] sm:text-xs
-                  text-zinc-300
-                "
+                        className="border border-white/15 px-2.5 py-1.5 text-[10px] text-zinc-300 sm:text-xs"
                       >
                         {tech}
                       </span>
@@ -780,15 +660,10 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                 </div>
               </div>
 
-              {/* Key Features */}
               {selectedProject.key_features &&
                 selectedProject.key_features.length > 0 && (
                   <div className="mt-6 sm:mt-7">
-                    <p className="
-              mb-4 font-mono text-[10px]
-              uppercase tracking-[0.15em]
-              text-zinc-500
-            ">
+                    <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.15em] text-zinc-500">
                       Key Features
                     </p>
 
@@ -796,11 +671,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                       {selectedProject.key_features.map((feature, index) => (
                         <li
                           key={`${index}-${feature}`}
-                          className="
-                    flex gap-2.5
-                    text-xs sm:text-sm
-                    leading-6 text-zinc-300
-                  "
+                          className="flex gap-2.5 text-xs leading-6 text-zinc-300 sm:text-sm"
                         >
                           <span className="text-zinc-600">—</span>
                           <span className="min-w-0">{feature}</span>
@@ -810,21 +681,13 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                   </div>
                 )}
 
-              {/* Repository */}
               {selectedProject.repo_url && (
-                <div className="
-          mt-7 sm:mt-8
-          flex flex-col gap-3
-          border-t border-white/10
-          pt-5 sm:pt-6
-          sm:flex-row sm:items-center sm:justify-between
-        ">
+                <div className="mt-7 flex flex-col gap-3 border-t border-white/10 pt-5 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
                   <div>
-                    <p className="text-xs sm:text-sm font-medium text-white">
+                    <p className="text-xs font-medium text-white sm:text-sm">
                       Interested in the implementation?
                     </p>
-
-                    <p className="mt-1 text-[10px] sm:text-xs text-zinc-500">
+                    <p className="mt-1 text-[10px] text-zinc-500 sm:text-xs">
                       Explore the source code of this project.
                     </p>
                   </div>
@@ -833,14 +696,7 @@ export default function ProjectGallery({ projects }: ProjectGalleryProps) {
                     href={selectedProject.repo_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="
-              inline-flex h-10 sm:h-11
-              w-full sm:w-auto
-              items-center justify-center gap-2.5
-              bg-white px-5
-              text-xs sm:text-sm font-semibold text-black
-              transition-colors hover:bg-zinc-200
-            "
+                    className="inline-flex h-10 w-full items-center justify-center gap-2.5 bg-white px-5 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 sm:h-11 sm:w-auto sm:text-sm"
                   >
                     View Repository
                     <ExternalLink size={15} />
