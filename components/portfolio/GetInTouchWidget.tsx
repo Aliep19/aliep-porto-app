@@ -345,29 +345,11 @@ export default function GetInTouchWidget({ profile }: GetInTouchWidgetProps) {
                       </p>
                     </div>
 
-                    {!channel.copyValue && (
-                      <ArrowUpRight
-                        size={16}
-                        className="mr-1 shrink-0 text-zinc-500 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
-                      />
-                    )}
+                    <ArrowUpRight
+                      size={16}
+                      className="mr-1 shrink-0 text-zinc-500 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
+                    />
                   </a>
-
-                  {channel.copyValue ? (
-                    <div className="flex shrink-0 items-center gap-1 pr-1">
-                      <a
-                        href={channel.href}
-                        target={channel.external ? "_blank" : undefined}
-                        rel={
-                          channel.external ? "noopener noreferrer" : undefined
-                        }
-                        aria-label={`Open ${channel.label}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-400 transition-all hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
-                      >
-                        <ArrowUpRight size={14} />
-                      </a>
-                    </div>
-                  ) : null}
                 </div>
               ))}
             </div>
